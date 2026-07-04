@@ -1,0 +1,371 @@
+{
+  "info": {
+    "_postman_id": "043a7fe5-9b73-49fb-abe3-6ba67812ac66",
+    "name": "Revission",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "27682339"
+  },
+  "item": [
+    {
+      "name": "Register",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "const firstName=pm.variables.replaceIn('{{$randomFirstName}}');",
+              "pm.environment.set(\"FirstName\", \"firstName\");"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"verify status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});    // take the all fuction body as argument.",
+              "",
+              "pm.test(\"verify the response time belowe 2000ms\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "    });",
+              "",
+              "pm.test(\"verify the first name in the response body matches the environment variable\", function () {",
+              "    var name=pm.environment.get(\"FirstName\");",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.firstName).to.eql(name);",
+              "});",
+              "",
+              "pm.test(\"Store token in environment varaible\", function () {",
+              "      const token = pm.response.json().access_token;",
+              "      pm.environment.set(\"token\", token);",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n\"email\": \"{{$randomEmail}}\", \n\"password\": \"tester1234\", \n\"firstName\": \"{{FirstName}}\", \n\"lastName\": \"{{$randomLastName}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseURL}}/api/v1/users/register",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "users",
+            "register"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "CreateToDo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// pm.environment.set(\"ListID\", _id);",
+              "",
+              "pm.test(\"verify the status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Verify the list name retuned successfully\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.item).to.eql(\"test\");",
+              "});",
+              "",
+              "",
+              "pm.test(\"Verify the taskID return on environment. varaible\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    var TaskID = jsonData._id;",
+              "    pm.environment.set(\"TaskID\", TaskID);",
+              "",
+              "});",
+              "",
+              "",
+              "",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"item\": \"test\",\n    \"isCompleted\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseURL}}/api/v1/tasks",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tasks"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "MarkOverToDo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              ";",
+              "",
+              "pm.test(\"Verify thr Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Verify the response body is as expected\", function () {",
+              "    pm.expect(pm.response.json()).to.have.property(\"isCompleted\", true);",
+              "    pm.expect(pm.response.json()).to.have.property(\"_id\");",
+              "    pm.expect(pm.response.json()).to.have.property(\"item\", \"test\");",
+              "    pm.expect(pm.response.json()).to.have.property(\"userID\");",
+              "});",
+              "",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "setTimeout(() => {",
+              "    console.log(\"Waited 5 seconds\");",
+              "}, 1000);",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"item\": \"test\",\n    \"isCompleted\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseURL}}/api/v1/tasks/{{TaskID}}",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tasks",
+            "{{TaskID}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "DeleteCard",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Verify the status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseURL}}/api/v1/tasks/{{TaskID}}",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tasks",
+            "{{TaskID}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Seed",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseURL}}/api/v1/seed",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "seed"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ]
+}
